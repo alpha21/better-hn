@@ -8,6 +8,8 @@ A Chrome extension that makes the [Hacker News](https://news.ycombinator.com) fr
 - **New stories.** The rank of a story is highlighted for 5 minutes after you first see it on the front page. The footer can also highlight what's new since your last visit, or stories submitted in the last hour, 6 hours or day.
 - **Busy discussions.** The comments link is highlighted on stories with many comments, compared with the front pages you've seen over the last week.
 
+<img src="screenshots/footer.png" alt="The links Better HN adds to the footer" width="563">
+
 Each feature can be turned off by clicking the extension's icon:
 
 <img src="screenshots/extension-settings.png" alt="Better HN settings" width="378">
@@ -68,7 +70,7 @@ npm run dev               # http://localhost:8791
 
 To use it from the extension, change the server address in `extension/background.js` and `extension/manifest.json`.
 
-Before sending a change, run `npm run check` and `npm test`.
+Before sending a change, run `npm run check` and `npm test` in `backend`, and `npm install` and `npm test` in `extension-tests`.
 
 ### Deploy your own
 
