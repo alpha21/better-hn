@@ -50,20 +50,26 @@ export class Story extends DurableObject<Env> {
 		try {
 			const item = await fetchItem(id);
 			if (!isEligible(item)) {
-				return { status: "skipped", retryAt: Date.now() + 2 * MINUTE };
+				return { status: "skipped", retryAt: Date.now() + 2 * MINUTE, tags: [] };
 			}
-			const text = await loadContent(item, this.env.AI);
+			const text = await loadContent(item, this.env.AI).catch((error: unknown) => {
+				console.warn("Page could not be read", { id, error: String(error) });
+				return null;
+			});
 			const limit = Number(this.env.DAILY_SUMMARY_LIMIT);
 			if (!(await reserveBudget(this.env.DB, limit))) {
 				console.warn("Daily summary limit reached", { id });
-				return { status: "failed", retryAt: Date.now() + 60 * MINUTE };
+				return { status: "failed", retryAt: Date.now() + 60 * MINUTE, tags: [] };
 			}
-			const tldr = await summarize(this.env.AI, item.title ?? "", text);
-			return { status: "ready", tldr };
+			const { tldr, tags } = await summarize(this.env.AI, item, text);
+			if (tldr === null) {
+				return { status: "failed", retryAt: Date.now() + 60 * MINUTE, tags };
+			}
+			return { status: "ready", tldr, tags };
 		} catch (error) {
 			console.error("Summary failed", { id, error: String(error) });
 			const minutes = error instanceof ModelUnavailableError ? 2 : 60;
-			return { status: "failed", retryAt: Date.now() + minutes * MINUTE };
+			return { status: "failed", retryAt: Date.now() + minutes * MINUTE, tags: [] };
 		}
 	}
 }

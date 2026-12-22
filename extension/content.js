@@ -30,6 +30,16 @@ function updateShowAllLink() {
 	showAllLink.textContent = anyClosed ? "Show all tldrs" : "Hide all tldrs";
 }
 
+/** Returns the footer line with the "Show…" links, adding it if needed. */
+function getShowLine() {
+	const existing = document.querySelector(".hn-show-all");
+	if (existing) return existing;
+	const line = document.createElement("div");
+	line.className = "hn-footer-line hn-show-all";
+	document.querySelector(".yclinks")?.before(line);
+	return line;
+}
+
 /** Adds a link to HN's footer that opens or closes every summary. */
 function addShowAllLink() {
 	showAllLink.href = "#";
@@ -41,10 +51,7 @@ function addShowAllLink() {
 		for (const tldr of tldrs) setOpen(tldr, showAll);
 		updateShowAllLink();
 	});
-	const line = document.createElement("div");
-	line.className = "hn-footer-line hn-show-all";
-	line.append(showAllLink);
-	document.querySelector(".yclinks")?.before(line);
+	getShowLine().prepend(showAllLink); // Before the link for tags.
 }
 
 function addTldr(id, subline, tldr) {
@@ -77,8 +84,8 @@ function addTldr(id, subline, tldr) {
 	updateShowAllLink();
 }
 
-/** Adds a link to each story once its summary is ready, and to no others. */
-async function loadBatch(stories) {
+/** Loads summaries and topics, polling until every story has a result. */
+async function loadBatch(stories, { showTldrs, hideByTopic }) {
 	for (const delay of POLL_DELAYS_MS) {
 		await new Promise((resolve) => setTimeout(resolve, delay));
 		const response = await chrome.runtime.sendMessage({
@@ -89,20 +96,32 @@ async function loadBatch(stories) {
 			console.warn("Better HN:", response?.error);
 			continue;
 		}
+		const topics = {};
 		for (const [id, item] of Object.entries(response.items)) {
 			if (item.status === "pending" || !stories.has(id)) continue;
-			if (item.status === "ready") addTldr(id, stories.get(id), item.tldr);
+			// Stories without a summary get no link, but can still have topics.
+			if (showTldrs && item.status === "ready") addTldr(id, stories.get(id), item.tldr);
+			if (item.tags?.length > 0) {
+				topics[id] = item.tags;
+				addTags(id, item.tags);
+			}
 			stories.delete(id);
 		}
+		await hideByTopic?.(topics);
 		if (stories.size === 0) return;
 	}
 }
 
-function addTldrs() {
+async function loadStories() {
+	const { tldrs: showTldrs, hiddenTopics } = await loadSettings();
+	const filters = hiddenTopics.length > 0 && isNewsList();
+	if (!showTldrs && !filters) return;
+
+	const hideByTopic = filters ? await createTopicFilter(hiddenTopics) : null;
 	const entries = [...findStories()];
 	for (let i = 0; i < entries.length; i += BATCH_SIZE) {
-		loadBatch(new Map(entries.slice(i, i + BATCH_SIZE)));
+		loadBatch(new Map(entries.slice(i, i + BATCH_SIZE)), { showTldrs, hideByTopic });
 	}
 }
 
-runIfEnabled("tldrs", addTldrs);
+loadStories();

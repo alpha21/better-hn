@@ -37,3 +37,38 @@
 	/* Darkens with the highlight, since HN's gray is unreadable on orange. */
 	color: color-mix(in srgb, #000 calc(var(--hn-heat) * 200%), #828282);
 }
+
+.hn-show-all a + a,
+.hn-hidden-count a {
+	margin-left: 1em;
+}
+
+.hn-hidden {
+	display: none;
+}
+
+.hn-reveal .hn-hidden {
+	display: table-row;
+	opacity: 0.5;
+}
+
+.hn-tags {
+	display: none;
+	white-space: nowrap; /* Wraps as a group. */
+}
+
+.hn-show-tags .hn-tags {
+	display: inline-block;
+}
+
+.hn-tag {
+	display: inline-block;
+	margin-right: 4px;
+	padding: 0 6px;
+	border: 1px solid #d5d5c8;
+	border-radius: 8px;
+	background: #e9e9de;
+	color: #5c5c5c;
+	font-size: 7pt;
+	line-height: 13px;
+}

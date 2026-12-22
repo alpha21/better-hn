@@ -1,11 +1,13 @@
 import { env, exports } from "cloudflare:workers";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
-import migration from "../migrations/0001_init.sql?raw";
+import init from "../migrations/0001_init.sql?raw";
+import addTags from "../migrations/0002_tags.sql?raw";
 import { reserveBudget } from "../src/db.ts";
+import { limitTags } from "../src/tags.ts";
 import { withTimeout } from "../src/timeout.ts";
 
-type Items = Record<string, { status: string; tldr?: string }>;
+type Items = Record<string, { status: string; tldr?: string; tags?: Array<string> }>;
 
 const ARTICLE = `<html><head><title>T</title><script>SECRET_SCRIPT</script></head>
 <body><nav>SECRET_NAV</nav><p>${"Real article text. ".repeat(30)}</p></body></html>`;
@@ -13,19 +15,19 @@ const ARTICLE = `<html><head><title>T</title><script>SECRET_SCRIPT</script></hea
 let score = 100;
 let pageStatus = 200;
 let pageType = "text/html";
-let modelReply = "A concise\nsummary.";
+let modelReply = "Topics: ai, Security, made-up\nus-politics: no\nA concise\nsummary.";
 let modelInputs: Array<string> = [];
 
 beforeEach(async () => {
 	score = 100;
 	pageStatus = 200;
 	pageType = "text/html";
-	modelReply = "A concise\nsummary.";
+	modelReply = "Topics: ai, Security, made-up\nus-politics: no\nA concise\nsummary.";
 	modelInputs = [];
 	await env.DB.batch([
 		env.DB.prepare("DROP TABLE IF EXISTS summaries"),
 		env.DB.prepare("DROP TABLE IF EXISTS daily_usage"),
-		...migration
+		...`${init}${addTags}`
 			.split(";")
 			.filter((sql) => sql.trim() !== "")
 			.map((sql) => env.DB.prepare(sql)),
@@ -98,6 +100,7 @@ it("makes one model call for 100 simultaneous requests", async () => {
 	expect(await waitForItem("51000001")).toEqual({
 		status: "ready",
 		tldr: "A concise summary.",
+		tags: ["ai", "security"],
 	});
 	await Promise.all(Array.from({ length: 20 }, () => getItems("51000001")));
 	expect(modelInputs).toHaveLength(1);
@@ -124,7 +127,7 @@ it("handles a batch of stories", async () => {
 it("rejects stories below 5 points, then accepts them once they qualify", async () => {
 	score = 4;
 	await getItems("51000006");
-	expect(await waitForItem("51000006")).toEqual({ status: "unavailable" });
+	expect(await waitForItem("51000006")).toEqual({ status: "unavailable", tags: [] });
 	expect(modelInputs).toHaveLength(0);
 
 	score = 5;
@@ -132,19 +135,72 @@ it("rejects stories below 5 points, then accepts them once they qualify", async 
 	expect((await waitForItem("51000006"))?.status).toBe("ready");
 });
 
-it("remembers failures instead of retrying on every request", async () => {
+it("only tags pages it can't read, and remembers that", async () => {
 	pageStatus = 403;
+	const expected = { status: "unavailable", tags: ["ai", "security"] };
 	await getItems("51000007");
-	expect(await waitForItem("51000007")).toEqual({ status: "unavailable" });
+	expect(await waitForItem("51000007")).toEqual(expected);
+	expect(modelInputs[0]).toContain("could not be read");
+	expect(modelInputs[0]).toContain(String.raw`Title: A title\nURL: https://example.com/article`);
 	pageStatus = 200;
-	expect((await getItems("51000007"))["51000007"]).toEqual({ status: "unavailable" });
+	expect((await getItems("51000007"))["51000007"]).toEqual(expected);
+	expect(modelInputs).toHaveLength(1);
+});
+
+it("does not show a summary of a login wall, but keeps its tags", async () => {
+	modelReply = "Topics: politics: government, laws, regulation\nragebait: no\nNONE";
+	await getItems("51000008");
+	expect(await waitForItem("51000008")).toEqual({ status: "unavailable", tags: ["politics"] });
+});
+
+it("keeps at most three tags: the main topic, labels, then other topics", async () => {
+	modelReply =
+		"Topics: ai, business, politics\nus-politics: yes\nnon-tech: no\nRagebait: Yes\n\nText.";
+	await getItems("51000016");
+	const expected = ["ai", "us-politics", "ragebait"];
+	expect((await waitForItem("51000016"))?.tags).toEqual(expected);
+	expect(limitTags(["ai", "business", "security", "health"])).toEqual([
+		"ai",
+		"business",
+		"security",
+	]);
+	expect(limitTags(["ai", "business", "security", "ragebait"])).toEqual([
+		"ai",
+		"business",
+		"ragebait",
+	]);
+	expect(limitTags(["politics", "us-politics"])).toEqual(["us-politics"]);
+});
+
+it("limits tags saved before the limit without another model call", async () => {
+	await env.DB.prepare(
+		"INSERT INTO summaries (id, status, tldr, tags) VALUES (51000017, 'ready', 'Text', 'ai,business,politics,us-politics,ragebait')",
+	).run();
+	expect((await getItems("51000017"))["51000017"]?.tags).toEqual(["ai", "us-politics", "ragebait"]);
 	expect(modelInputs).toHaveLength(0);
 });
 
-it("does not show a summary of a login wall", async () => {
-	modelReply = "NONE";
-	await getItems("51000008");
-	expect(await waitForItem("51000008")).toEqual({ status: "unavailable" });
+it("still shows a summary if the model leaves out the tags", async () => {
+	modelReply = "Just a summary.";
+	await getItems("51000014");
+	expect(await waitForItem("51000014")).toEqual({
+		status: "ready",
+		tldr: "Just a summary.",
+		tags: [],
+	});
+});
+
+it("adds tags to results from before tags existed", async () => {
+	await env.DB.batch([
+		env.DB.prepare("INSERT INTO summaries (id, status, tldr) VALUES (51000015, 'ready', 'Old')"),
+		env.DB.prepare(
+			"INSERT INTO summaries (id, status, retry_at) VALUES (51000018, 'failed', 9e15)",
+		),
+	]);
+	await getItems("51000015,51000018");
+	expect((await waitForItem("51000015"))?.tags).toEqual(["ai", "security"]);
+	expect((await waitForItem("51000018"))?.tags).toEqual(["ai", "security"]);
+	expect(modelInputs).toHaveLength(2);
 });
 
 it("never exceeds the daily budget, even concurrently", async () => {
@@ -158,7 +214,7 @@ it("stops calling the model once the daily budget is used", async () => {
 		.bind(new Date().toISOString().slice(0, 10))
 		.run();
 	await getItems("51000009");
-	expect(await waitForItem("51000009")).toEqual({ status: "unavailable" });
+	expect(await waitForItem("51000009")).toEqual({ status: "unavailable", tags: [] });
 	expect(modelInputs).toHaveLength(0);
 });
 
@@ -180,7 +236,7 @@ it("rate limits by IP", async () => {
 
 it("refuses stories from before the launch cutoff without doing any work", async () => {
 	expect(await getItems("50979999,51000010")).toEqual({
-		"50979999": { status: "unavailable" },
+		"50979999": { status: "unavailable", tags: [] },
 		"51000010": { status: "pending" },
 	});
 	await waitForItem("51000010");
@@ -212,7 +268,7 @@ it("retries a failed model call once", async () => {
 it("tries again within minutes when the model is unavailable", async () => {
 	vi.spyOn(env.AI, "run").mockRejectedValue(new Error("busy"));
 	await getItems("51000013");
-	expect(await waitForItem("51000013")).toEqual({ status: "unavailable" });
+	expect(await waitForItem("51000013")).toEqual({ status: "unavailable", tags: [] });
 	const row = await env.DB.prepare("SELECT retry_at FROM summaries").first<{
 		retry_at: number;
 	}>();

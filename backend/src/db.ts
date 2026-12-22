@@ -1,13 +1,16 @@
+import { limitTags } from "./tags.ts";
+
 export type Outcome =
-	| { status: "ready"; tldr: string }
+	| { status: "ready"; tldr: string; tags: Array<string> }
 	// Not cached forever: may be tried again after retryAt (ms since epoch).
-	| { status: "skipped" | "failed"; retryAt: number };
+	| { status: "skipped" | "failed"; retryAt: number; tags: Array<string> };
 
 interface Row {
 	id: number;
 	status: Outcome["status"];
 	tldr: string | null;
 	retry_at: number | null;
+	tags: string | null;
 }
 
 /** Returns stored outcomes that are still valid; expired failures are omitted. */
@@ -17,16 +20,21 @@ export async function loadOutcomes(
 ): Promise<Map<number, Outcome>> {
 	const placeholders = ids.map(() => "?").join(",");
 	const { results } = await db
-		.prepare(`SELECT id, status, tldr, retry_at FROM summaries WHERE id IN (${placeholders})`)
+		.prepare(`SELECT id, status, tldr, retry_at, tags FROM summaries WHERE id IN (${placeholders})`)
 		.bind(...ids)
 		.all<Row>();
 
 	const outcomes = new Map<number, Outcome>();
 	for (const row of results) {
+		// Results from before tags existed count as missing, so they get tags.
+		if (row.tags === null) {
+			continue;
+		}
+		const tags = limitTags(row.tags.split(","));
 		if (row.status === "ready") {
-			outcomes.set(row.id, { status: "ready", tldr: row.tldr ?? "" });
+			outcomes.set(row.id, { status: "ready", tldr: row.tldr ?? "", tags });
 		} else if ((row.retry_at ?? 0) > Date.now()) {
-			outcomes.set(row.id, { status: row.status, retryAt: row.retry_at ?? 0 });
+			outcomes.set(row.id, { status: row.status, retryAt: row.retry_at ?? 0, tags });
 		}
 	}
 	return outcomes;
@@ -35,8 +43,16 @@ export async function loadOutcomes(
 export async function saveOutcome(db: D1Database, id: number, outcome: Outcome): Promise<void> {
 	const ready = outcome.status === "ready";
 	await db
-		.prepare("INSERT OR REPLACE INTO summaries (id, status, tldr, retry_at) VALUES (?, ?, ?, ?)")
-		.bind(id, outcome.status, ready ? outcome.tldr : null, ready ? null : outcome.retryAt)
+		.prepare(
+			"INSERT OR REPLACE INTO summaries (id, status, tldr, retry_at, tags) VALUES (?, ?, ?, ?, ?)",
+		)
+		.bind(
+			id,
+			outcome.status,
+			ready ? outcome.tldr : null,
+			ready ? null : outcome.retryAt,
+			outcome.tags.join(","),
+		)
 		.run();
 }
 

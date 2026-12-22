@@ -7,10 +7,12 @@ A Chrome extension that makes the [Hacker News](https://news.ycombinator.com) fr
 - **Story summaries.** A `tldr` link opens a two or three sentence summary of the linked page. A link in the footer opens or closes all of them.
 - **New stories.** The rank of a story is highlighted for 5 minutes after you first see it on the front page. The footer can also highlight what's new since your last visit, or stories submitted in the last hour, 6 hours or day.
 - **Busy discussions.** The comments link is highlighted on stories with many comments, compared with the front pages you've seen over the last week.
+- **Tags.** Each story gets up to three tags, such as AI, Security or US politics. Click `Show tags` in the footer to see them next to the titles.
+- **Hidden topics.** Pick tags you don't care about in the settings, and stories with them disappear from the front page. The footer says how many are hidden and can show them.
 
 <img src="screenshots/footer.png" alt="The links Better HN adds to the footer" width="563">
 
-Each feature can be turned off by clicking the extension's icon:
+Click the extension's icon to turn features off or pick topics to hide:
 
 <img src="screenshots/extension-settings.png" alt="Better HN settings" width="378">
 
@@ -22,15 +24,15 @@ Each feature can be turned off by clicking the extension's icon:
 
 ## Good to know
 
-- Summaries are written by an AI model and can be wrong.
+- Summaries and tags come from an AI model and can be wrong.
 - Only stories with 5 or more points get a summary, and only if they were posted after this project started. Some pages can't be read, such as those behind a login. Those stories have no `tldr` link.
 - The first time anyone sees a story, its summary can take a few seconds to appear.
 
 ## Privacy
 
-With summaries on, the extension sends the IDs of the stories on the page to `better-hn.alpha21.io`, which runs on Cloudflare. The server uses your IP address to limit the request rate, and requests are logged. Turn summaries off and the extension sends nothing.
+With summaries on or topics hidden, the extension sends the IDs of the stories on the page to `better-hn.alpha21.io`, which runs on Cloudflare. The server uses your IP address to limit the request rate, and requests are logged. If summaries are off and no topics are hidden, the extension sends nothing.
 
-The stories you've seen and the comment counts are stored in your browser only. Your settings sync through Chrome if you use Chrome sync.
+The stories you've seen, their tags and the comment counts are stored in your browser only. Your settings sync through Chrome if you use Chrome sync.
 
 ## How the backend works
 
@@ -43,15 +45,15 @@ GET /v1/tldrs?ids=50996047,51000839
 ```json
 {
   "items": {
-    "50996047": { "status": "ready", "tldr": "…" },
+    "50996047": { "status": "ready", "tldr": "…", "tags": ["ai", "programming"] },
     "51000839": { "status": "pending" }
   }
 }
 ```
 
-It takes up to 30 story IDs. The status is `ready`, `pending` (ask again in a few seconds) or `unavailable`.
+It takes up to 30 story IDs. The status is `ready`, `pending` (ask again in a few seconds) or `unavailable`. Unavailable stories can still have tags, guessed from their title and URL. The possible tags are in [`backend/src/tags.ts`](backend/src/tags.ts).
 
-Each story is summarized once and saved in D1. A Durable Object per story acts as the lock, so simultaneous requests don't cause duplicate work. The server checks a story's points with the Hacker News API, fetches the page, and summarizes it with a Workers AI model. A rate limit per IP address and a daily cap on summaries limit the cost.
+Each story is summarized and tagged in a single model call, and the result is saved in D1 for everyone. Pages that can't be read are tried again after an hour. A Durable Object per story acts as the lock, so simultaneous requests don't cause duplicate work. The server checks a story's points with the Hacker News API, fetches the page, and summarizes it with a Workers AI model. A rate limit per IP address and a daily cap on summaries limit the cost.
 
 ## Development
 

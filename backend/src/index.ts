@@ -4,7 +4,11 @@ export { Story } from "./story.ts";
 
 const MAX_IDS = 30; // One HN page.
 
-type Item = { status: "ready"; tldr: string } | { status: "pending" } | { status: "unavailable" };
+type Item =
+	| { status: "ready"; tldr: string; tags: Array<string> }
+	| { status: "pending" }
+	// Has tags if only the page was unreadable.
+	| { status: "unavailable"; tags: Array<string> };
 
 function parseIds(value: string | null): Array<number> | null {
 	const parts = [...new Set((value ?? "").split(","))];
@@ -43,7 +47,7 @@ export default {
 		const minId = Number(env.MIN_STORY_ID);
 		const allowed = ids.filter((id) => id >= minId);
 		for (const id of ids) {
-			items[id] = { status: "unavailable" };
+			items[id] = { status: "unavailable", tags: [] };
 		}
 		if (allowed.length === 0) {
 			return Response.json({ items });
@@ -57,7 +61,9 @@ export default {
 					await ctx.exports.Story.getByName(String(id)).start(id);
 					items[id] = { status: "pending" };
 				} else if (outcome.status === "ready") {
-					items[id] = { status: "ready", tldr: outcome.tldr };
+					items[id] = { status: "ready", tldr: outcome.tldr, tags: outcome.tags };
+				} else {
+					items[id] = { status: "unavailable", tags: outcome.tags };
 				}
 			}),
 		);

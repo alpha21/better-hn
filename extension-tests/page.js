@@ -27,7 +27,8 @@ function storyHtml({ id, points = 100, comments = 10, submitted = START - 48 * H
 		<span class="score" id="score_${id}">${points} points</span> by <a href="user?id=x">x</a>
 		<span class="age" title="${age} 0"><a href="item?id=${id}">some time ago</a></span>
 		<span id="unv_${id}"></span> | ${actions}${commentsLink}
-	</span></td></tr>`;
+	</span></td></tr>
+	<tr class="spacer"><td></td></tr>`;
 }
 
 export const stories = (count, overrides = {}) =>
@@ -70,7 +71,7 @@ export async function openPage(list, options = {}) {
 		},
 	};
 	const ready = (ids) => ({
-		items: Object.fromEntries(ids.map((id) => [id, { status: "ready", tldr: `About ${id}` }])),
+		items: Object.fromEntries(ids.map((id) => [id, { status: "ready", tldr: `About ${id}`, tags: options.tags?.[id] ?? [] }])),
 	});
 	const context = vm.createContext({
 		document,
@@ -120,6 +121,7 @@ export async function openPage(list, options = {}) {
 		clickSince: (label) =>
 			page.click(all(".hn-since a").find((link) => link.textContent === label)),
 		highlightedRanks: () => all(".hn-new-rank").map((rank) => rank.closest("tr").id),
+		hiddenStories: () => all("tr.athing.hn-hidden").map((row) => row.id),
 		openTldrs: () => all(".hn-tldr").filter((panel) => !panel.hidden).length,
 		/** Maps comment counts to highlight strength. */
 		commentHighlights: () =>
