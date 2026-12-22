@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => ({
 		name: "better-hn",
 		compatibilityDate: "2026-12-16",
 		entrypoint,
+		domains: ["better-hn.alpha21.io"],
 		observability: {
 			enabled: true,
 			logs: { enabled: true },

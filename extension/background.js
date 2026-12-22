@@ -1,5 +1,5 @@
-// After deploying, change this and host_permissions in manifest.json.
-const API_BASE = "http://localhost:8791";
+// For local development, use http://localhost:8791 here and in manifest.json.
+const API_BASE = "https://better-hn.alpha21.io";
 
 // Requests go through here because a content script is bound by the page's CORS rules.
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
