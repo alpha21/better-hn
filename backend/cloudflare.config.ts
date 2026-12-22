@@ -20,9 +20,9 @@ export default defineConfig(({ mode }) => ({
 			DB: bindings.d1({ name: "better-hn", id: mode === "development" ? LOCAL_DB_ID : undefined }),
 			// Models always run on Cloudflare, so local use counts towards the account.
 			AI: bindings.ai({ dev: { remote: mode !== "test" } }),
-			// Older stories are refused. 50980000 was posted 2026-12-20 18:31 UTC.
-			// Set this to a current ID when the extension launches.
-			MIN_STORY_ID: bindings.text("50980000"),
+			// Older stories are refused. This one was posted 2026-11-22 03:38 UTC.
+			// HN sometimes puts stories that are days old back on the front page.
+			MIN_STORY_ID: bindings.text("50596000"),
 			// Hard cap on model calls per UTC day, across all users.
 			DAILY_SUMMARY_LIMIT: bindings.text("1000"),
 			// Per IP. One page view is one request, plus a few polls for new stories.

@@ -25,7 +25,7 @@ Click the extension's icon to turn features off or pick topics to hide:
 ## Good to know
 
 - Summaries and tags come from an AI model and can be wrong.
-- Only stories with 5 or more points get a summary, and only if they were posted after this project started. Some pages can't be read, such as those behind a login. Those stories have no `tldr` link.
+- Only stories with 5 or more points get a summary, and only if they were posted after November 22, 2026. Some pages can't be read, such as those behind a login. Those stories have no `tldr` link.
 - The first time anyone sees a story, its summary can take a few seconds to appear.
 
 ## Privacy

@@ -235,8 +235,8 @@ it("rate limits by IP", async () => {
 });
 
 it("refuses stories from before the launch cutoff without doing any work", async () => {
-	expect(await getItems("50979999,51000010")).toEqual({
-		"50979999": { status: "unavailable", tags: [] },
+	expect(await getItems("50595999,51000010")).toEqual({
+		"50595999": { status: "unavailable", tags: [] },
 		"51000010": { status: "pending" },
 	});
 	await waitForItem("51000010");
