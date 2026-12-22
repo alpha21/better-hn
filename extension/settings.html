@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Better HN settings</title>
+		<link rel="stylesheet" href="settings.css" />
+	</head>
+	<body>
+		<h1><img src="icons/icon.svg" alt="" width="20" height="20" />Better HN</h1>
+		<form>
+			<label>
+				<input type="checkbox" name="tldrs" />
+				<span>
+					Story summaries
+					<small>Adds a tldr link to stories. Sends the IDs of the stories on the page to the Better HN server.</small>
+				</span>
+			</label>
+			<label>
+				<input type="checkbox" name="newStories" />
+				<span>
+					Highlight new stories
+					<small>Marks the rank of stories that are new to the front page, and adds the “what's new since” line to the footer.</small>
+				</span>
+			</label>
+			<label>
+				<input type="checkbox" name="comments" />
+				<span>
+					Highlight busy discussions
+					<small>Colors the comments link of stories with many comments.</small>
+				</span>
+			</label>
+		</form>
+		<p role="status" hidden>Saved. Refresh Hacker News to see the change.</p>
+		<script src="settings.js"></script>
+		<script src="settings-page.js"></script>
+	</body>
+</html>

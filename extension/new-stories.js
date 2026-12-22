@@ -105,4 +105,4 @@ async function highlightNewStories() {
 	}
 }
 
-if (isFrontPage()) highlightNewStories();
+if (isFrontPage()) runIfEnabled("newStories", highlightNewStories);

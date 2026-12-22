@@ -1,0 +1,42 @@
+body {
+	box-sizing: border-box;
+	width: 340px;
+	margin: 0 auto;
+	padding: 16px;
+	background: #f6f6ef;
+	color: #000;
+	font: 13px/1.4 Verdana, Geneva, sans-serif;
+}
+
+h1 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 14px;
+	font-size: 15px;
+}
+
+label {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-bottom: 14px;
+	cursor: pointer;
+}
+
+input {
+	flex: none;
+	margin: 3px 0 0;
+	accent-color: #f60;
+}
+
+small {
+	display: block;
+	color: #666;
+	font-size: 11px;
+}
+
+p {
+	margin: 0;
+	font-size: 11px;
+}

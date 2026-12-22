@@ -98,7 +98,11 @@ async function loadBatch(stories) {
 	}
 }
 
-const entries = [...findStories()];
-for (let i = 0; i < entries.length; i += BATCH_SIZE) {
-	loadBatch(new Map(entries.slice(i, i + BATCH_SIZE)));
+function addTldrs() {
+	const entries = [...findStories()];
+	for (let i = 0; i < entries.length; i += BATCH_SIZE) {
+		loadBatch(new Map(entries.slice(i, i + BATCH_SIZE)));
+	}
 }
+
+runIfEnabled("tldrs", addTldrs);

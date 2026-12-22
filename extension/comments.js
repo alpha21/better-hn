@@ -54,4 +54,4 @@ async function highlightComments() {
 	}
 }
 
-highlightComments();
+runIfEnabled("comments", highlightComments);
