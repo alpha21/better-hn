@@ -2,7 +2,7 @@
 	"manifest_version": 3,
 	"name": "Better HN",
 	"version": "0.1.0",
-	"description": "Adds tldr links to Hacker News stories and highlights new ones on the front page. Can hide topics you don't care about.",
+	"description": "Adds tldr links to Hacker News stories and highlights new ones on the front page. Can hide stories by tag.",
 	"minimum_chrome_version": "111",
 	"icons": {
 		"16": "icons/icon16.png",
