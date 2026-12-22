@@ -35,8 +35,8 @@ async function recordVisit(rows, now) {
 		),
 	);
 	for (const row of rows) {
-		// On the first run every story is unknown, so none of them stands out.
-		firstSeen[row.id] ??= saved ? now : 0;
+		// On the first run every story is unknown, so none of them counts as new.
+		firstSeen[row.id] ??= saved ? now : now - HIGHLIGHT_MS;
 	}
 	const continues = visit && now - visit.lastLoad < VISIT_GAP_MS;
 	const visitStart = continues ? visit.start : now;
