@@ -1,8 +1,7 @@
-// Highlights the rank of stories that are new to the front page: for a few
-// minutes by default, or since a point in time picked in the footer.
+// Highlights the rank of stories that are new to the front page since your last
+// visit, or since another point in time picked in the footer.
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
-const HIGHLIGHT_MS = 5 * MINUTE;
 const FORGET_AFTER_MS = 30 * 24 * HOUR;
 // Loading the front page again within this time continues the same visit.
 const VISIT_GAP_MS = 30 * MINUTE;
@@ -36,7 +35,7 @@ async function recordVisit(rows, now) {
 	);
 	for (const row of rows) {
 		// On the first run every story is unknown, so none of them counts as new.
-		firstSeen[row.id] ??= saved ? now : now - HIGHLIGHT_MS;
+		firstSeen[row.id] ??= saved ? now : now - 1;
 	}
 	const continues = visit && now - visit.lastLoad < VISIT_GAP_MS;
 	const visitStart = continues ? visit.start : now;
@@ -65,12 +64,11 @@ async function highlightNewStories() {
 		["6 hours ago", () => submittedWithin(6 * HOUR)],
 		["a day ago", () => submittedWithin(24 * HOUR)],
 	];
-	const recent = () => rows.filter((row) => Date.now() - firstSeen[row.id] < HIGHLIGHT_MS);
-	let selected = null;
+	let [[, selected]] = options;
 	const links = [];
 
 	function render() {
-		const highlighted = new Set((selected ?? recent)());
+		const highlighted = new Set(selected?.());
 		for (const row of rows) {
 			row.querySelector(".rank")?.classList.toggle("hn-new-rank", highlighted.has(row));
 		}
@@ -89,7 +87,7 @@ async function highlightNewStories() {
 		link.textContent = label;
 		link.addEventListener("click", (event) => {
 			event.preventDefault();
-			// Clicking the active option goes back to the default.
+			// Clicking the active option turns the highlight off.
 			selected = selected === find ? null : find;
 			render();
 		});
@@ -100,9 +98,6 @@ async function highlightNewStories() {
 	document.querySelector(".hn-show-all, .yclinks")?.before(line);
 
 	render();
-	for (const row of recent()) {
-		setTimeout(render, firstSeen[row.id] + HIGHLIGHT_MS - Date.now());
-	}
 }
 
 if (isFrontPage()) runIfEnabled("newStories", highlightNewStories);

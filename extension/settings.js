@@ -3,7 +3,7 @@ const DEFAULT_SETTINGS = {
 	tldrs: true,
 	newStories: true,
 	comments: true,
-	hiddenTopics: [],
+	hiddenTopics: [], // Picked in the footer of the front page.
 };
 
 // Keep in sync with backend/src/tags.ts, which defines what each one covers.

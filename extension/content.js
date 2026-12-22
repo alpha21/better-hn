@@ -85,7 +85,7 @@ function addTldr(id, subline, tldr) {
 }
 
 /** Loads summaries and topics, polling until every story has a result. */
-async function loadBatch(stories, { showTldrs, hideByTopic }) {
+async function loadBatch(stories, { showTldrs, hideByTag }) {
 	for (const delay of POLL_DELAYS_MS) {
 		await new Promise((resolve) => setTimeout(resolve, delay));
 		const response = await chrome.runtime.sendMessage({
@@ -107,21 +107,28 @@ async function loadBatch(stories, { showTldrs, hideByTopic }) {
 			}
 			stories.delete(id);
 		}
-		await hideByTopic?.(topics);
+		await hideByTag?.(topics);
 		if (stories.size === 0) return;
 	}
 }
 
 async function loadStories() {
 	const { tldrs: showTldrs, hiddenTopics } = await loadSettings();
-	const filters = hiddenTopics.length > 0 && isNewsList();
-	if (!showTldrs && !filters) return;
+	let hideByTag = null;
+	let started = false;
 
-	const hideByTopic = filters ? await createTopicFilter(hiddenTopics) : null;
-	const entries = [...findStories()];
-	for (let i = 0; i < entries.length; i += BATCH_SIZE) {
-		loadBatch(new Map(entries.slice(i, i + BATCH_SIZE)), { showTldrs, hideByTopic });
+	function start() {
+		if (started) return;
+		started = true;
+		const entries = [...findStories()];
+		for (let i = 0; i < entries.length; i += BATCH_SIZE) {
+			loadBatch(new Map(entries.slice(i, i + BATCH_SIZE)), { showTldrs, hideByTag });
+		}
 	}
+
+	// With summaries off, tags are only needed once there is something to hide.
+	if (isNewsList()) hideByTag = await createTagFilter(hiddenTopics, start);
+	if (showTldrs || (hideByTag && hiddenTopics.length > 0)) start();
 }
 
 loadStories();

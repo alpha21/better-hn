@@ -39,17 +39,40 @@
 }
 
 .hn-show-all a + a,
-.hn-hidden-count a {
+.hn-hide-tags a {
 	margin-left: 1em;
 }
 
-.hn-hidden {
+.hn-hidden-count {
+	margin-left: 1em;
+}
+
+.hn-hide-tags button {
+	margin-right: 4px;
+	padding: 0 3px;
+	border: 0;
+	background: #e9e9de;
+	color: #5c5c5c;
+	font: inherit;
+	cursor: pointer;
+}
+
+.hn-hide-tags button:hover {
+	color: #000;
+}
+
+.hn-hide-tags input {
+	width: 9em;
+	font: inherit;
+}
+
+body:not(.hn-reveal) .hn-hidden {
 	display: none;
 }
 
-.hn-reveal .hn-hidden {
-	display: table-row;
-	opacity: 0.5;
+/* Tells revealed stories apart from the others. */
+.hn-hidden .rank {
+	opacity: 0.6;
 }
 
 .hn-tags {

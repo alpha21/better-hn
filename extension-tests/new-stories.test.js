@@ -8,17 +8,18 @@ test("highlights nothing on the first visit", async () => {
 	assert.deepEqual((await openPage([a, b])).highlightedRanks(), []);
 });
 
-test("highlights a new story for 5 minutes, across reloads", async () => {
+test("highlights what's new since the last visit by default", async () => {
 	const { storage } = await openPage([a]);
 	const page = await openPage([a, b], { storage, now: START + HOUR });
 	assert.deepEqual(page.highlightedRanks(), [b.id]);
-
-	const reloaded = await openPage([a, b, c], { storage, now: START + HOUR + 4 * MINUTE });
-	assert.deepEqual(reloaded.highlightedRanks(), [b.id, c.id]);
-	await reloaded.advance(MINUTE);
-	assert.deepEqual(reloaded.highlightedRanks(), [c.id]);
-	await reloaded.advance(4 * MINUTE);
-	assert.deepEqual(reloaded.highlightedRanks(), []);
+	const active = page.all('.hn-since a[aria-pressed="true"]').map((link) => link.textContent);
+	assert.deepEqual(active, ["your last visit"]);
+	await page.advance(HOUR);
+	assert.deepEqual(page.highlightedRanks(), [b.id], "stays while the page is open");
+	page.clickSince("your last visit");
+	assert.deepEqual(page.highlightedRanks(), [], "clicking it turns the highlight off");
+	page.clickSince("your last visit");
+	assert.deepEqual(page.highlightedRanks(), [b.id]);
 });
 
 test("doesn't treat a returning story as new", async () => {
@@ -69,14 +70,13 @@ test("time options go by submission time only", async () => {
 	page.clickSince("a day ago");
 	assert.deepEqual(page.highlightedRanks(), ["1", "2", "3"]);
 	page.clickSince("a day ago");
-	assert.equal(page.highlightedRanks().length, 4, "clicking again returns to the default");
+	assert.deepEqual(page.highlightedRanks(), [], "clicking again turns it off");
 });
 
 test("last visit covers reloads less than 30 minutes apart", async () => {
 	const { storage } = await openPage([a]);
 	const lastVisit = async (list, now) => {
 		const page = await openPage(list, { storage, now });
-		page.clickSince("your last visit");
 		return page.highlightedRanks();
 	};
 	assert.deepEqual(await lastVisit([a, b], START + HOUR), [b.id]);

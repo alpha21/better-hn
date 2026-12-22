@@ -40,33 +40,3 @@ p {
 	margin: 0;
 	font-size: 11px;
 }
-
-fieldset {
-	margin: 0 0 14px;
-	padding: 14px 0 0;
-	border: 0;
-	border-top: 1px solid #d8d8d0;
-}
-
-legend {
-	float: left;
-	width: 100%;
-	padding: 0;
-}
-
-#topics {
-	clear: both; /* The legend floats. */
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 6px 12px;
-	padding-top: 8px;
-}
-
-#topics label {
-	margin: 0;
-	font-size: 12px;
-}
-
-#topics input {
-	margin-top: 2px;
-}

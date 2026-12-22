@@ -48,6 +48,7 @@ export async function openPage(list, options = {}) {
 		<span class="yclinks">Guidelines</span></body></html>`);
 
 	let onVisibilityChange;
+	let onSettingsChanged;
 	Object.defineProperty(document, "hidden", { get: () => hidden });
 	document.addEventListener = (_type, listener) => (onVisibilityChange = listener);
 	document.removeEventListener = () => (onVisibilityChange = undefined);
@@ -87,7 +88,16 @@ export async function openPage(list, options = {}) {
 					return (respond ?? ready)(ids, requests.length);
 				},
 			},
-			storage: { local, sync: { get: async (defaults) => ({ ...defaults, ...settings }) } },
+			storage: {
+				local,
+				sync: {
+					get: async (defaults) => ({ ...defaults, ...settings }),
+					async set(values) {
+						Object.assign(settings, structuredClone(values));
+					},
+					onChanged: { addListener: (listener) => (onSettingsChanged = listener) },
+				},
+			},
 		},
 	});
 	for (const script of scripts) vm.runInContext(read(script), context, { filename: script });
@@ -118,6 +128,15 @@ export async function openPage(list, options = {}) {
 			await settle();
 		},
 		click: (element) => element.dispatchEvent(new Event("click", { cancelable: true })),
+		/** Types into the footer's tag input, then presses a key if given. */
+		type(text, key) {
+			const [input] = all(".hn-hide-tags input");
+			input.value = text;
+			input.dispatchEvent(new Event("input"));
+			if (key) input.dispatchEvent(Object.assign(new Event("keydown", { cancelable: true }), { key }));
+			return input.value;
+		},
+		changeSettings: (changes) => onSettingsChanged(changes),
 		clickSince: (label) =>
 			page.click(all(".hn-since a").find((link) => link.textContent === label)),
 		highlightedRanks: () => all(".hn-new-rank").map((rank) => rank.closest("tr").id),

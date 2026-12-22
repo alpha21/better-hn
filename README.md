@@ -5,14 +5,14 @@ A Chrome extension that makes the [Hacker News](https://news.ycombinator.com) fr
 ![Hacker News with Better HN](screenshots/homepage.png)
 
 - **Story summaries.** A `tldr` link opens a two or three sentence summary of the linked page. A link in the footer opens or closes all of them.
-- **New stories.** The rank of a story is highlighted for 5 minutes after you first see it on the front page. The footer can also highlight what's new since your last visit, or stories submitted in the last hour, 6 hours or day.
+- **New stories.** The ranks of stories that are new to the front page since your last visit are highlighted. The footer can switch this to stories submitted in the last hour, 6 hours or day, or turn it off.
 - **Busy discussions.** The comments link is highlighted on stories with many comments, compared with the front pages you've seen over the last week.
 - **Tags.** Each story gets up to three tags, such as AI, Security or US politics. Click `Show tags` in the footer to see them next to the titles.
-- **Hidden topics.** Pick tags you don't care about in the settings, and stories with them disappear from the front page. The footer says how many are hidden and can show them.
+- **Hidden tags.** Add tags you don't care about to `Hide stories with these tags` in the footer, and stories with them disappear from the front page right away. Your browser remembers them.
 
 <img src="screenshots/footer.png" alt="The links Better HN adds to the footer" width="563">
 
-Click the extension's icon to turn features off or pick topics to hide:
+Each feature except tags can be turned off by clicking the extension's icon:
 
 <img src="screenshots/extension-settings.png" alt="Better HN settings" width="378">
 
@@ -30,7 +30,7 @@ Click the extension's icon to turn features off or pick topics to hide:
 
 ## Privacy
 
-With summaries on or topics hidden, the extension sends the IDs of the stories on the page to `better-hn.alpha21.io`, which runs on Cloudflare. The server uses your IP address to limit the request rate, and requests are logged. If summaries are off and no topics are hidden, the extension sends nothing.
+With summaries on or tags hidden, the extension sends the IDs of the stories on the page to `better-hn.alpha21.io`, which runs on Cloudflare. The server uses your IP address to limit the request rate, and requests are logged. If summaries are off and no tags are hidden, the extension sends nothing.
 
 The stories you've seen, their tags and the comment counts are stored in your browser only. Your settings sync through Chrome if you use Chrome sync.
 
