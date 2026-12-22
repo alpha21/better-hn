@@ -32,7 +32,7 @@ Each feature except tags can be turned off by clicking the extension's icon:
 
 With summaries on or tags hidden, the extension sends the IDs of the stories on the page to `better-hn.alpha21.io`, which runs on Cloudflare. The server uses your IP address to limit the request rate, and requests are logged. If summaries are off and no tags are hidden, the extension sends nothing.
 
-The stories you've seen, their tags and the comment counts are stored in your browser only. Your settings and hidden tags sync through Chrome if you use Chrome sync.
+The stories you've seen, their tags and the comment counts are stored in your browser only. Your settings and hidden tags sync through Chrome if you use Chrome sync. See the [privacy policy](PRIVACY.md).
 
 ## How the backend works
 
