@@ -1,6 +1,7 @@
 {
 	"name": "better-hn",
 	"private": true,
+	"license": "MIT",
 	"type": "module",
 	"scripts": {
 		"dev": "cf dev",
