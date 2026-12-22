@@ -28,3 +28,12 @@
 	color: #f60;
 	font-weight: bold;
 }
+
+.subline a.hn-comments:link,
+.subline a.hn-comments:visited {
+	padding: 0 3px;
+	border-radius: 2px;
+	background: rgb(255 102 0 / var(--hn-heat));
+	/* Darkens with the highlight, since HN's gray is unreadable on orange. */
+	color: color-mix(in srgb, #000 calc(var(--hn-heat) * 200%), #828282);
+}

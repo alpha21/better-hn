@@ -65,8 +65,7 @@ function addTldr(id, subline, tldr) {
 	});
 	setOpen({ panel, link }, showAll);
 
-	// The comments link is the last one, right after "hide" when logged in.
-	let comments = [...subline.querySelectorAll('a[href^="item?id="]')].at(-1);
+	let comments = findCommentsLink(subline);
 	// Another extension may have wrapped it, so insert before the wrapper.
 	while (comments && comments.parentElement !== subline) comments = comments.parentElement;
 	if (comments) comments.before(link, " | ");
