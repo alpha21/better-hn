@@ -58,16 +58,12 @@ async function highlightNewStories() {
 	const rows = [...document.querySelectorAll("tr.athing.submission")];
 	const { firstSeen, visitStart } = await recordVisit(rows, Date.now());
 
-	const seenSince = (time) => rows.filter((row) => firstSeen[row.id] >= time);
-	// A story submitted after a point in time is new since then, even if this
-	// browser wasn't keeping track yet.
-	const newSince = (time) =>
-		rows.filter((row) => Math.max(firstSeen[row.id], submittedAt(row)) >= time);
+	const submittedWithin = (ms) => rows.filter((row) => submittedAt(row) >= Date.now() - ms);
 	const options = [
-		["your last visit", () => seenSince(visitStart)],
-		["1 hour ago", () => newSince(Date.now() - HOUR)],
-		["6 hours ago", () => newSince(Date.now() - 6 * HOUR)],
-		["a day ago", () => newSince(Date.now() - 24 * HOUR)],
+		["your last visit", () => rows.filter((row) => firstSeen[row.id] >= visitStart)],
+		["1 hour ago", () => submittedWithin(HOUR)],
+		["6 hours ago", () => submittedWithin(6 * HOUR)],
+		["a day ago", () => submittedWithin(24 * HOUR)],
 	];
 	const recent = () => rows.filter((row) => Date.now() - firstSeen[row.id] < HIGHLIGHT_MS);
 	let selected = null;
