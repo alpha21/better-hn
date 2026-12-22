@@ -62,13 +62,8 @@
 }
 
 .hn-tag {
-	display: inline-block;
-	margin-right: 4px;
-	padding: 0 6px;
-	border: 1px solid #d5d5c8;
-	border-radius: 8px;
+	margin-right: 5px;
 	background: #e9e9de;
 	color: #5c5c5c;
 	font-size: 7pt;
-	line-height: 13px;
 }

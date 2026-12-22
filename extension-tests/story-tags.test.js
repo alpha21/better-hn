@@ -34,3 +34,12 @@ test("works with summaries off", async () => {
 	const settings = { tldrs: false, hiddenTopics: ["crypto"] };
 	assert.deepEqual(links(await openPage(stories(3), { tags, settings })), ["Show tags"]);
 });
+
+test("shows tags of stories without a summary", async () => {
+	const respond = (ids) => ({
+		items: Object.fromEntries(ids.map((id) => [id, { status: "unavailable", tags: ["ai"] }])),
+	});
+	const page = await openPage(stories(1), { respond });
+	assert.equal(page.all(".titleline .hn-tags")[0].textContent, "AI");
+	assert.equal(page.all(".hn-tldr").length, 0);
+});
