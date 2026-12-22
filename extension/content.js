@@ -16,11 +16,41 @@ function findStories() {
 	return stories;
 }
 
+const tldrs = [];
+const showAllLink = document.createElement("a");
+let showAll = false;
+
+function setOpen({ panel, link }, open) {
+	panel.hidden = !open;
+	link.setAttribute("aria-expanded", String(open));
+}
+
+function updateShowAllLink() {
+	const anyClosed = tldrs.some(({ panel }) => panel.hidden);
+	showAllLink.textContent = anyClosed ? "Show all tldrs" : "Hide all tldrs";
+}
+
+/** Adds a link to HN's footer that opens or closes every summary. */
+function addShowAllLink() {
+	showAllLink.href = "#";
+	showAllLink.setAttribute("role", "button");
+	showAllLink.addEventListener("click", (event) => {
+		event.preventDefault();
+		// Also applies to summaries that are still being written.
+		showAll = tldrs.some(({ panel }) => panel.hidden);
+		for (const tldr of tldrs) setOpen(tldr, showAll);
+		updateShowAllLink();
+	});
+	const line = document.createElement("div");
+	line.className = "hn-footer-line hn-show-all";
+	line.append(showAllLink);
+	document.querySelector(".yclinks")?.before(line);
+}
+
 function addTldr(id, subline, tldr) {
 	const panel = document.createElement("div");
 	panel.className = "hn-tldr";
 	panel.id = `tldr_${id}`;
-	panel.hidden = true;
 	panel.textContent = tldr; // Never HTML: this text derives from arbitrary pages.
 
 	const link = document.createElement("a");
@@ -28,12 +58,12 @@ function addTldr(id, subline, tldr) {
 	link.textContent = "tldr";
 	link.setAttribute("role", "button");
 	link.setAttribute("aria-controls", panel.id);
-	link.setAttribute("aria-expanded", "false");
 	link.addEventListener("click", (event) => {
 		event.preventDefault();
-		panel.hidden = !panel.hidden;
-		link.setAttribute("aria-expanded", String(!panel.hidden));
+		setOpen({ panel, link }, panel.hidden);
+		updateShowAllLink();
 	});
+	setOpen({ panel, link }, showAll);
 
 	// The comments link is the last one, right after "hide" when logged in.
 	let comments = [...subline.querySelectorAll('a[href^="item?id="]')].at(-1);
@@ -42,6 +72,10 @@ function addTldr(id, subline, tldr) {
 	if (comments) comments.before(link, " | ");
 	else subline.append(" | ", link);
 	subline.after(panel);
+
+	tldrs.push({ panel, link });
+	if (tldrs.length === 2) addShowAllLink();
+	updateShowAllLink();
 }
 
 /** Adds a link to each story once its summary is ready, and to no others. */

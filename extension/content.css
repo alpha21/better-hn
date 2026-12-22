@@ -5,3 +5,26 @@
 	font-size: 9pt;
 	line-height: 1.4;
 }
+
+.hn-new-rank {
+	border-radius: 1px;
+	background: #f60;
+	/* Acts as padding without shifting the row. */
+	box-shadow: 0 0 0 2px #f60;
+	color: #fff;
+}
+
+.hn-footer-line {
+	margin-bottom: 12px;
+	color: #828282;
+	font-size: 8pt;
+}
+
+.hn-since a {
+	margin-left: 1em;
+}
+
+.hn-since a[aria-pressed="true"] {
+	color: #f60;
+	font-weight: bold;
+}
