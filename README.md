@@ -2,6 +2,8 @@
 
 A Chrome extension that makes the [Hacker News](https://news.ycombinator.com) front page easier to scan.
 
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/better-hn/phakhfnijmigcpdilhaedehlldbgljbg)**
+
 ![Hacker News with Better HN](screenshots/homepage.png)
 
 - **Story summaries.** A `tldr` link opens a two or three sentence summary of the linked page. A link in the footer opens or closes all of them.
@@ -9,14 +11,19 @@ A Chrome extension that makes the [Hacker News](https://news.ycombinator.com) fr
 - **Busy discussions.** The comments link is highlighted on stories with many comments, compared with the front pages you've seen over the last week.
 - **Tags.** Each story gets up to three tags, such as AI, Security or US politics. Click `Show tags` in the footer to see them next to the titles.
 - **Hidden tags.** Add tags you don't care about to `Hide stories with these tags` in the footer, and stories with them disappear from the front page right away. `Show` brings them back temporarily. Your tags are remembered.
+- **Dark mode.** Click `Dark mode` in the footer. It applies to all of Hacker News, including comments, except static pages such as the guidelines.
+
+![Hacker News in dark mode](screenshots/dark-mode.png)
 
 <img src="screenshots/footer.png" alt="The links Better HN adds to the footer" width="578">
 
-Each feature except tags can be turned off by clicking the extension's icon:
+Summaries and both kinds of highlights can be turned off by clicking the extension's icon:
 
 <img src="screenshots/extension-settings.png" alt="Better HN settings" width="363">
 
 ## Install
+
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/better-hn/phakhfnijmigcpdilhaedehlldbgljbg), or load the latest code yourself:
 
 1. Download or clone this repository.
 2. Open `chrome://extensions` and turn on **Developer mode**.

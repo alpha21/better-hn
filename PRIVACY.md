@@ -1,6 +1,6 @@
 # Better HN privacy policy
 
-Last updated: December 22, 2026
+Last updated: December 23, 2026
 
 Better HN is a Chrome extension that makes the Hacker News front page easier to scan. It only runs on `news.ycombinator.com`. It has no accounts, ads or analytics.
 
@@ -20,8 +20,9 @@ The server saves summaries and tags by story. It doesn't save who asked for them
 - The tags of recent stories, to hide them quickly
 - Daily comment counts, to highlight busy discussions
 - Whether tags are shown
+- Whether dark mode is on
 
-Your settings and the tags you hide are saved with Chrome's sync storage, so Google may sync them between your devices. Removing the extension deletes the data in your browser.
+Your settings and the tags you hide are saved with Chrome's sync storage, so Google may sync them between your devices. Removing the extension deletes the data in your browser, except the dark mode choice. That is kept with the site data of Hacker News and is deleted when you clear it.
 
 ## Who else is involved
 

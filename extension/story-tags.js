@@ -17,7 +17,7 @@ async function addShowTagsLink() {
 		setTagsShown(shown);
 		chrome.storage.local.set({ showTags: shown });
 	});
-	getShowLine().append(showTagsLink);
+	getShowLine().insertBefore(showTagsLink, themeLink);
 }
 
 function addTags(id, topics) {

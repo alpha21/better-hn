@@ -6,7 +6,7 @@ import { parseHTML } from "linkedom";
 
 const EXTENSION = new URL("../extension/", import.meta.url);
 const read = (file) => readFileSync(new URL(file, EXTENSION), "utf8");
-const scripts = JSON.parse(read("manifest.json")).content_scripts[0].js;
+const scripts = JSON.parse(read("manifest.json")).content_scripts.flatMap(({ js }) => js);
 
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
@@ -47,6 +47,8 @@ export async function openPage(list, options = {}) {
 		<table>${list.map((story) => storyHtml(story, options)).join("")}</table>
 		<span class="yclinks">Guidelines</span></body></html>`);
 
+	const siteData = options.siteData ?? {};
+	let onStorage;
 	let onVisibilityChange;
 	let onSettingsChanged;
 	Object.defineProperty(document, "hidden", { get: () => hidden });
@@ -77,6 +79,11 @@ export async function openPage(list, options = {}) {
 	const context = vm.createContext({
 		document,
 		URLSearchParams,
+		addEventListener: (_type, listener) => (onStorage = listener),
+		localStorage: {
+			getItem: (key) => siteData[key] ?? null,
+			setItem: (key, value) => (siteData[key] = value),
+		},
 		Date: FakeDate,
 		location: { pathname: path, search },
 		console: { warn() {} },
@@ -106,6 +113,7 @@ export async function openPage(list, options = {}) {
 	const page = {
 		document,
 		storage,
+		siteData,
 		requests,
 		all,
 		/** Moves the clock forward, running timers on the way. */
@@ -136,6 +144,8 @@ export async function openPage(list, options = {}) {
 			if (key) input.dispatchEvent(Object.assign(new Event("keydown", { cancelable: true }), { key }));
 			return input.value;
 		},
+		/** Tells the page that another tab changed the site data. */
+		notifyStorage: () => onStorage(),
 		changeSettings: (changes) => onSettingsChanged(changes),
 		clickSince: (label) =>
 			page.click(all(".hn-since a").find((link) => link.textContent === label)),

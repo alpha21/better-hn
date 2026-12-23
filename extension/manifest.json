@@ -1,7 +1,7 @@
 {
 	"manifest_version": 3,
 	"name": "Better HN",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Adds tldr links to Hacker News stories and highlights new ones on the front page. Can hide stories by tag.",
 	"minimum_chrome_version": "111",
 	"icons": {
@@ -18,8 +18,13 @@
 	"content_scripts": [
 		{
 			"matches": ["https://news.ycombinator.com/*"],
-			"js": ["settings.js", "new-stories.js", "comments.js", "hidden-tags.js", "story-tags.js", "content.js"],
-			"css": ["content.css"]
+			"js": ["theme.js"],
+			"css": ["content.css", "dark.css"],
+			"run_at": "document_start"
+		},
+		{
+			"matches": ["https://news.ycombinator.com/*"],
+			"js": ["settings.js", "new-stories.js", "comments.js", "hidden-tags.js", "story-tags.js", "content.js"]
 		}
 	]
 }

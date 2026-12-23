@@ -30,12 +30,13 @@ function updateShowAllLink() {
 	showAllLink.textContent = anyClosed ? "Show all tldrs" : "Hide all tldrs";
 }
 
-/** Returns the footer line with the "Show…" links, adding it if needed. */
+/** Returns the footer line with the "Show…" and theme links, adding it if needed. */
 function getShowLine() {
 	const existing = document.querySelector(".hn-show-all");
 	if (existing) return existing;
 	const line = document.createElement("div");
 	line.className = "hn-footer-line hn-show-all";
+	line.append(themeLink);
 	document.querySelector(".yclinks")?.before(line);
 	return line;
 }
@@ -131,4 +132,5 @@ async function loadStories() {
 	if (showTldrs || (hideByTag && hiddenTopics.length > 0)) start();
 }
 
+getShowLine(); // For the theme link, which is on every page with a footer.
 loadStories();

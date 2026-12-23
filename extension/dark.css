@@ -1,0 +1,131 @@
+.hn-dark {
+	background: #121211;
+	color-scheme: dark;
+}
+
+.hn-dark body,
+.hn-dark td,
+.hn-dark .default,
+.hn-dark .title,
+.hn-dark .subtext,
+.hn-dark .yclinks,
+.hn-dark .comhead,
+.hn-dark .hn-footer-line {
+	color: #8f8f8a;
+}
+
+.hn-dark #hnmain {
+	background: #1d1d1b;
+}
+
+.hn-dark a:link,
+.hn-dark .admin,
+.hn-dark .admin td {
+	color: #dcdcd6;
+}
+
+.hn-dark a:visited,
+.hn-dark .subtext a:link,
+.hn-dark .subtext a:visited,
+.hn-dark .comhead a:link,
+.hn-dark .comhead a:visited,
+.hn-dark .hnmore a:link {
+	color: #8f8f8a;
+}
+
+/* The links of the footer lines never count as read. */
+.hn-dark .hn-footer-line a {
+	color: #dcdcd6;
+}
+
+/* The header stays orange, or the color picked in the HN profile. */
+.hn-dark .pagetop,
+.hn-dark .pagetop a:link,
+.hn-dark .pagetop a:visited {
+	color: #000;
+}
+
+.hn-dark .topsel a:link,
+.hn-dark .topsel a:visited {
+	color: #fff;
+}
+
+.hn-dark input[readonly] {
+	background: #1d1d1b;
+	color: #8f8f8a;
+}
+
+/* Comments fade into the background as they are downvoted. */
+.hn-dark .c00,
+.hn-dark .c00 a:link {
+	color: #d4d4ce;
+}
+
+.hn-dark .c5a,
+.hn-dark .c5a a:is(:link, :visited) {
+	color: #a3a39e;
+}
+
+.hn-dark .c73,
+.hn-dark .c73 a:is(:link, :visited) {
+	color: #8f8f8a;
+}
+
+.hn-dark .c82,
+.hn-dark .c82 a:is(:link, :visited) {
+	color: #82827e;
+}
+
+.hn-dark .c88,
+.hn-dark .c88 a:is(:link, :visited) {
+	color: #7a7a76;
+}
+
+.hn-dark .c9c,
+.hn-dark .c9c a:is(:link, :visited) {
+	color: #6c6c68;
+}
+
+.hn-dark .cae,
+.hn-dark .cae a:is(:link, :visited) {
+	color: #5f5f5b;
+}
+
+.hn-dark .cbe,
+.hn-dark .cbe a:is(:link, :visited) {
+	color: #53534f;
+}
+
+.hn-dark .cce,
+.hn-dark .cce a:is(:link, :visited) {
+	color: #474744;
+}
+
+.hn-dark .cdd,
+.hn-dark .cdd a:is(:link, :visited) {
+	color: #3c3c39;
+}
+
+/* What the extension adds. */
+.hn-dark .hn-tldr {
+	color: #c4c4be;
+}
+
+.hn-dark .hn-tag,
+.hn-dark .hn-hide-tags button {
+	background: #32322e;
+	color: #aaaaa4;
+}
+
+.hn-dark .hn-hide-tags button:hover {
+	color: #fff;
+}
+
+.hn-dark .hn-since a[aria-pressed="true"] {
+	color: #f60;
+}
+
+.hn-dark .subline a.hn-comments:link,
+.hn-dark .subline a.hn-comments:visited {
+	color: color-mix(in srgb, #fff calc(var(--hn-heat) * 200%), #8f8f8a);
+}
